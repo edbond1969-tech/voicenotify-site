@@ -1,1 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Политика конфиденциальности — Говорящие Уведомления</title>
+  <meta name="description" content="Политика конфиденциальности мобильного приложения «Говорящие Уведомления» (ru.ebond.voicenotify)." />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --faint: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 14px;
+    }
+    .nav strong { font-size: 15px; color: var(--text); }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+    }
+    main {
+      background: var(--surface);
+      padding: 32px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    @media (max-width: 600px) {
+      main { padding: 22px 18px; }
+    }
+    h1 { font-size: 24px; line-height: 1.25; margin: 0 0 8px; }
+    h2 { font-size: 18px; margin: 26px 0 10px; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    ul { margin: 0 0 14px; padding-left: 20px; color: var(--muted); }
+    li { margin-bottom: 6px; }
+    .muted { color: var(--faint); font-size: 14px; }
+    footer {
+      max-width: 820px;
+      margin: 20px auto 0;
+      padding: 0 4px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--faint);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="index.html"><strong>Говорящие Уведомления</strong></a>
+      <div>
+        <a href="offer.html" style="margin-right:16px;">Публичная оферта</a>
+        <a href="index.html#contacts">Контакты</a>
+      </div>
+    </div>
+  </header>
 
+  <div class="wrap">
+    <main>
+      <h1>Политика конфиденциальности приложения «Говорящие Уведомления»</h1>
+      <p class="muted">Дата обновления: 20 декабря 2026 г.</p>
+
+      <p>
+        Настоящая Политика конфиденциальности (далее — «Политика») определяет порядок обработки и защиты информации пользователей
+        мобильного приложения «Говорящие Уведомления» (пакет <code>ru.ebond.voicenotify</code>), разработанного
+        Индивидуальным предпринимателем <strong>Бондаренко Эдуардом Борисовичем</strong>
+        (ИНН <strong>615000675407</strong>, ОГРНИП <strong>326619600301142</strong>) (далее — «Оператор»).
+      </p>
+
+      <h2>1. Категории обрабатываемых данных</h2>
+      <p>Приложение запрашивает доступ к следующим данным на устройстве пользователя исключительно при их явном включении пользователем:</p>
+      <ul>
+        <li><strong>Содержимое и заголовки входящих уведомлений</strong> (системное разрешение <code>BIND_NOTIFICATION_LISTENER_SERVICE</code>) — только для тех приложений, которые пользователь выбрал в настройках.</li>
+        <li><strong>Имена контактов из адресной книги</strong> (разрешение <code>READ_CONTACTS</code>) — только при использовании фильтрации и озвучивания имён отправителей.</li>
+        <li><strong>Список установленных на устройстве приложений</strong> (<code>QUERY_ALL_PACKAGES</code>) — для формирования списка программ, уведомления которых нужно озвучивать.</li>
+        <li><strong>Локальные настройки приложения и статус покупки</strong> (выбранные правила, стоп-слова, параметры синтеза речи, данные о покупке через RuStore Pay SDK).</li>
+      </ul>
+
+      <h2>2. Цели обработки данных</h2>
+      <ul>
+        <li>Голосовое озвучивание входящих уведомлений вслух на устройстве пользователя с помощью системного синтезатора речи (TTS).</li>
+        <li>Применение выбранных пользователем правил фильтрации (контакты, стоп-слова, скрытие цифровых кодов, тихие часы, режим наушников).</li>
+        <li>Предоставление и проверка оплаченного доступа через платёжную инфраструктуру RuStore.</li>
+      </ul>
+
+      <h2>3. Локальная обработка и отсутствие передачи третьим лицам</h2>
+      <p>
+        <strong>Оператор не собирает, не хранит на собственных серверах и не продаёт третьим лицам</strong>
+        тексты уведомлений, адресную книгу и список установленных приложений. Вся обработка уведомлений и контактов выполняется
+        <strong>исключительно локально на устройстве пользователя</strong>.
+      </p>
+      <p>
+        Тексты входящих сообщений, имена отправителей и содержимое уведомлений <strong>не записываются в диагностические и системные журналы (logcat)</strong>.
+      </p>
+      <p>
+        При совершении оплаты в магазине приложений RuStore платёжные реквизиты и данные чека обрабатываются непосредственно платформой RuStore (ООО «ВК») в соответствии с её правилами.
+      </p>
+
+      <h2>4. Сроки обработки и хранения данных</h2>
+      <ul>
+        <li>Содержимое уведомлений обрабатывается в оперативной памяти устройства в момент поступления и не сохраняется в постоянную память (за исключением локального списка до 25 последних имён отправителей и контактов, добавленных пользователем вручную для удобства настройки фильтров).</li>
+        <li>Локальные настройки и фильтры хранятся в памяти устройства (<code>SharedPreferences</code>) <strong>до момента удаления приложения пользователем</strong> или ручной очистки данных приложения в настройках Android.</li>
+        <li>После удаления приложения все локальные данные уничтожаются автоматически.</li>
+      </ul>
+
+      <h2>5. Права пользователя и контакты</h2>
+      <p>Пользователь может в любой момент отозвать любые выданные разрешения в настройках Android или удалить приложение. По всем вопросам, связанным с обработкой данных, можно обратиться к Оператору:</p>
+      <ul>
+        <li>Индивидуальный предприниматель Бондаренко Эдуард Борисович (ИНН 615000675407, ОГРНИП 326619600301142)</li>
+        <li>Электронная почта: <a href="mailto:edbond1969@gmail.com">edbond1969@gmail.com</a></li>
+      </ul>
+    </main>
+
+    <footer>
+      <span><a href="index.html">← На главную страницу поддержки</a></span>
+      <span><a href="offer.html">Публичная оферта</a></span>
+    </footer>
+  </div>
+</body>
+</html>
