@@ -1,1 +1,755 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Говорящие Уведомления — озвучка сообщений вслух на Android</title>
+  <meta name="description" content="Android-приложение «Говорящие Уведомления»: телефон сам произнесёт, кто написал и текст сообщения, когда руки заняты. Локально, без рекламы и без подписок." />
+  <meta property="og:title" content="Говорящие Уведомления — озвучка сообщений вслух" />
+  <meta property="og:description" content="Телефон сам скажет, кто написал — за рулём, на работе или в наушниках. 7 дней бесплатно, затем разовая покупка." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --subtle: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --faint: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --radius: 16px;
+    }
 
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 64px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+      text-decoration: none !important;
+      white-space: nowrap;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    @media (max-width: 760px) {
+      .nav-links a.hide-sm { display: none; }
+    }
+
+    .hero {
+      padding: 56px 0 44px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 36px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .hero { padding: 36px 0 32px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(28px, 4.2vw, 42px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 16px;
+    }
+    .hero-lead {
+      font-size: 17px;
+      color: var(--muted);
+      margin: 0 0 28px;
+      max-width: 560px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      text-decoration: none !important;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--subtle); }
+
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      margin-top: 24px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .trust-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .trust-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .demo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+    }
+    .demo-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+      margin-bottom: 12px;
+    }
+    .notif-bubble {
+      background: var(--subtle);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .notif-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--faint);
+      margin-bottom: 4px;
+    }
+    .notif-sender { font-weight: 700; font-size: 14px; color: var(--text); }
+    .notif-text { font-size: 14px; color: var(--muted); margin-top: 2px; }
+    .speech-out {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: #1e3a8a;
+    }
+    .speech-out strong { display: block; margin-bottom: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+    .speech-skip {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--faint);
+    }
+
+    section { padding: 48px 0; }
+    section.alt { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    h2 {
+      font-size: clamp(22px, 3vw, 28px);
+      letter-spacing: -0.015em;
+      margin: 0 0 10px;
+    }
+    .section-sub {
+      color: var(--muted);
+      font-size: 15px;
+      margin: 0 0 28px;
+      max-width: 640px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .grid-4, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    section.alt .card { background: var(--bg); }
+    .card h3 {
+      font-size: 16px;
+      margin: 0 0 6px;
+    }
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .price-box {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      align-items: center;
+    }
+    @media (max-width: 760px) {
+      .price-box { grid-template-columns: 1fr; padding: 22px; }
+    }
+    .price-list {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 0;
+      display: grid;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .price-list li::before {
+      content: "✓";
+      color: var(--ok);
+      font-weight: 700;
+      margin-right: 9px;
+    }
+    .price-side {
+      background: var(--subtle);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+    }
+    .price-num {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .price-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 8px 0 16px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .tab-panel {
+      display: none;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .tab-panel.active { display: block; }
+    .tab-panel ol {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .tab-panel li { margin-bottom: 8px; }
+
+    .faq-list { display: grid; gap: 10px; }
+    details.faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+    details.faq-item summary {
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item summary::after {
+      content: "+";
+      font-size: 20px;
+      color: var(--faint);
+      font-weight: 400;
+      flex-shrink: 0;
+    }
+    details.faq-item[open] summary::after { content: "−"; }
+    details.faq-item p {
+      margin: 10px 0 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .contact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+    .email-line {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 4px 0 6px;
+      word-break: break-all;
+    }
+    .copy-feedback {
+      display: inline-block;
+      margin-left: 10px;
+      font-size: 13px;
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    footer {
+      padding: 32px 0 40px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      color: var(--faint);
+    }
+    .footer-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .footer-links a { color: var(--muted); }
+    .legal-line {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--faint);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </span>
+        <span>Говорящие Уведомления</span>
+      </a>
+      <nav class="nav-links" aria-label="Основная навигация">
+        <a class="hide-sm" href="#features">Возможности</a>
+        <a class="hide-sm" href="#setup">Настройка</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Android 8.0+ · Локальная работа без интернета</div>
+          <h1>Телефон сам скажет, кто написал — когда руки заняты</h1>
+          <p class="hero-lead">
+            Приложение озвучивает входящие уведомления только от выбранных программ и контактов.
+            За рулём, в мастерской или в наушниках — вы слышите важное и пропускаете шум.
+          </p>
+          <div class="actions">
+            <!-- Замените href на прямую ссылку вашей карточки в RuStore после публикации -->
+            <a class="btn btn-primary" href="#pricing">Скачать в RuStore</a>
+            <a class="btn btn-secondary" href="#setup">Как настроить фон</a>
+          </div>
+          <div class="trust-row">
+            <span class="trust-item"><span class="trust-dot"></span>Без рекламы</span>
+            <span class="trust-item"><span class="trust-dot"></span>Без ежемесячных подписок</span>
+            <span class="trust-item"><span class="trust-dot"></span>7 дней полного доступа</span>
+            <span class="trust-item"><span class="trust-dot"></span>Тексты не покидают смартфон</span>
+          </div>
+        </div>
+
+        <aside class="demo-card" aria-label="Пример озвучивания">
+          <div class="demo-label">Как это звучит</div>
+          <div class="notif-bubble">
+            <div class="notif-top">
+              <span>Telegram</span>
+              <span>только что</span>
+            </div>
+            <div class="notif-sender">Мама</div>
+            <div class="notif-text">Купи хлеба, когда будешь возвращаться домой</div>
+          </div>
+          <div class="speech-out">
+            <strong>Голосом в наушники или динамик</strong>
+            «Телеграм, Мама. Текст сообщения. Купи хлеба, когда будешь возвращаться домой»
+          </div>
+          <div class="speech-skip">
+            Рекламные рассылки, стоп-слова и цифровые коды подтверждения не зачитываются вслух.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="alt" id="audience">
+      <div class="container">
+        <h2>Кому особенно удобно</h2>
+        <p class="section-sub">Приложение создавалось для реальных ситуаций, когда доставать телефон неудобно или небезопасно.</p>
+        <div class="grid-4">
+          <article class="card">
+            <h3>Мастерам и механикам</h3>
+            <p>Руки в работе, но сообщение от клиента не потеряется — сразу понятно, кто написал и нужно ли ответить.</p>
+          </article>
+          <article class="card">
+            <h3>Водителям и курьерам</h3>
+            <p>Озвучка через Bluetooth-гарнитуру или автомагнитолу без взгляда на экран во время движения.</p>
+          </article>
+          <article class="card">
+            <h3>Семье и близким</h3>
+            <p>Из сотни сообщений в чатах телефон выделит и назовёт только тех людей, кого вы отметили.</p>
+          </article>
+          <article class="card">
+            <h3>Родителям</h3>
+            <p>Меньше мелкого текста и поисков очков — телефон сам скажет, что написали дети или внуки.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <h2>Ключевые возможности</h2>
+        <p class="section-sub">Гибкая настройка без лишней сложности — только то, что нужно каждый день.</p>
+        <div class="grid-3">
+          <article class="card">
+            <h3>Выбор программ и контактов</h3>
+            <p>Включайте озвучку только для нужных мессенджеров и приложений. Для каждого можно выбрать: «От всех» или «Только выбранные контакты».</p>
+          </article>
+          <article class="card">
+            <h3>Свои названия</h3>
+            <p>Переименуйте «Telegram» в «ТГ», а контакт — в привычное «Жена» или «Шеф». Поддерживается предпрослушивание голоса.</p>
+          </article>
+          <article class="card">
+            <h3>Чтение текста и защита кодов</h3>
+            <p>Озвучивайте текст сообщений там, где нужно. Одноразовые коды из SMS и ссылки автоматически маскируются.</p>
+          </article>
+          <article class="card">
+            <h3>Только в наушниках / Bluetooth</h3>
+            <p>Личные сообщения не прозвучат через внешний динамик — при отключении наушников озвучка сразу останавливается.</p>
+          </article>
+          <article class="card">
+            <h3>Тихие часы и звонки</h3>
+            <p>Ночью телефон молчит. Во время разговора уведомления не перебивают собеседника — их можно пропустить или озвучить после звонка.</p>
+          </article>
+          <article class="card">
+            <h3>Виджет и кнопка в шторке</h3>
+            <p>Мгновенно включайте и выключайте озвучку в одно касание с рабочего стола или из верхней шторки Android.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="pricing">
+      <div class="container">
+        <h2>Честная оплата — один раз</h2>
+        <p class="section-sub">Сначала проверяете приложение в жизни целую неделю, потом решаете, подходит ли оно вам.</p>
+        <div class="price-box">
+          <div>
+            <h3 style="margin:0; font-size:20px;">7 дней полного доступа бесплатно</h3>
+            <ul class="price-list">
+              <li>Все функции работают сразу без ограничений и рекламы</li>
+              <li>Не требуется привязка карты для пробного периода</li>
+              <li>Разовая покупка через RuStore — без ежемесячных списаний</li>
+              <li>Восстанавливается автоматически при переустановке на тот же аккаунт RuStore</li>
+            </ul>
+          </div>
+          <div class="price-side">
+            <!-- Актуальную цену обновляйте синхронно с карточкой товара в RuStore -->
+            <div class="price-num">299 ₽</div>
+            <div class="price-note">Один платёж навсегда · оплата через RuStore</div>
+            <a class="btn btn-primary" style="width:100%;" href="offer.html">Условия покупки</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup">
+      <div class="container">
+        <h2>Настройка стабильной работы в фоне</h2>
+        <p class="section-sub">Некоторые оболочки Android автоматически останавливают фоновые приложения. Выберите марку вашего смартфона:</p>
+
+        <div class="tabs" role="tablist" aria-label="Производители смартфонов">
+          <button class="tab-btn active" type="button" data-tab="xiaomi">Xiaomi / HyperOS / Redmi</button>
+          <button class="tab-btn" type="button" data-tab="samsung">Samsung</button>
+          <button class="tab-btn" type="button" data-tab="honor">Honor / Huawei</button>
+          <button class="tab-btn" type="button" data-tab="other">Другие Android</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-xiaomi">
+          <strong>Xiaomi, Redmi, POCO (MIUI / HyperOS)</strong>
+          <ol>
+            <li>Откройте <em>Настройки → Приложения → Все приложения → Говорящие Уведомления</em>.</li>
+            <li>Включите пункт <strong>Автозапуск</strong> (или «Фоновый запуск»).</li>
+            <li>Зайдите в <strong>Контроль активности</strong> и выберите <strong>«Нет ограничений»</strong>.</li>
+            <li>В списке недавних приложений зажмите карточку приложения и нажмите значок <strong>замка</strong>.</li>
+            <li>Убедитесь, что в приложении включён <strong>Доступ к уведомлениям</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="tab-panel" id="tab-samsung">
+          <strong>Samsung (One UI)</strong>
+          <ol>
+            <li>Откройте <em>Настройки → Приложения → Говорящие Уведомления → Батарея</em>.</li>
+            <li>Выберите режим <strong>«Не ограничено»</strong>.</li>
+            <li>Перейдите в <em>Настройки → Обслуживание устройства → Батарея → Ограничения в фоне</em>.</li>
+            <li>Добавьте приложение в список <strong>«Никогда не переводить в спящий режим»</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="tab-panel" id="tab-honor">
+          <strong>Honor / Huawei (MagicOS / EMUI)</strong>
+          <ol>
+            <li>Откройте <em>Настройки → Приложения → Запуск приложений</em>.</li>
+            <li>Найдите «Говорящие Уведомления» и отключите <strong>«Автоматическое управление»</strong>.</li>
+            <li>Оставьте включёнными все три пункта: <strong>Автозапуск</strong>, <strong>Косвенный запуск</strong> и <strong>Работа в фоновом режиме</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="tab-panel" id="tab-other">
+          <strong>Pixel, Realme, OPPO, OnePlus, Motorola и др.</strong>
+          <ol>
+            <li>Откройте <em>Настройки → Приложения → Говорящие Уведомления → Батарея</em>.</li>
+            <li>Выберите <strong>«Без ограничений»</strong> (отключите оптимизацию энергосбережения).</li>
+            <li>Если в прошивке есть раздел «Автозапуск» или «Разрешить фоновую активность», включите его для приложения.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="faq">
+      <div class="container">
+        <h2>Частые вопросы</h2>
+        <p class="section-sub">Короткие ответы о безопасности, оплате и работе приложения.</p>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Куда отправляются тексты моих сообщений?</summary>
+            <p>Никуда. Приложение не имеет собственных серверов, не сохраняет переписку в постоянную память и не записывает тексты уведомлений в журналы отладки. Вся обработка выполняется локально на вашем смартфоне через системный синтезатор речи (TTS).</p>
+          </details>
+          <details class="faq-item">
+            <summary>Нужен ли интернет для озвучивания?</summary>
+            <p>Для самой озвучки уведомлений интернет не нужен — работает встроенный синтезатор речи телефона (если установлен русский голосовой пакет). Интернет требуется только для проверки или оформления покупки через RuStore.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Что будет с покупкой, если я сменю телефон или переустановлю приложение?</summary>
+            <p>Полная версия привязывается к вашему аккаунту RuStore. Установите приложение снова, войдите в тот же аккаунт RuStore — доступ восстановится автоматически (или по нажатию кнопки проверки покупки в приложении).</p>
+          </details>
+          <details class="faq-item">
+            <summary>Почему уведомления не озвучиваются в наушниках или при выключенном экране?</summary>
+            <p>Проверьте три пункта: (1) выдан ли «Доступ к уведомлениям», (2) не включены ли «Тихие часы» или режим «Только экран выключен», (3) отключена ли экономия батареи для приложения (см. инструкцию выше).</p>
+          </details>
+          <details class="faq-item">
+            <summary>Как вернуть деньги, если приложение не подошло?</summary>
+            <p>Возврат покупок, совершённых в RuStore, оформляется в соответствии с правилами платформы RuStore и законодательством РФ. Подробнее описано в разделе <a href="offer.html">Публичная оферта</a>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="contacts">
+      <div class="container">
+        <h2>Контакты и поддержка</h2>
+        <p class="section-sub">Если что-то не озвучивается, нашли ошибку или есть идея для обновления — напишите напрямую разработчику.</p>
+        <div class="contact-card">
+          <div>
+            <div style="font-size:13px; color:var(--faint); font-weight:600; text-transform:uppercase; letter-spacing:0.04em;">Электронная почта</div>
+            <div class="email-line">
+              <a href="mailto:edbond1969@gmail.com">edbond1969@gmail.com</a>
+              <span class="copy-feedback" id="copyFeedback" aria-live="polite"></span>
+            </div>
+            <div style="font-size:14px; color:var(--muted);">
+              При обращении по технической проблеме укажите, пожалуйста, модель телефона, версию Android и из какого приложения не озвучивается уведомление.
+            </div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="mailto:edbond1969@gmail.com?subject=Говорящие%20Уведомления%20—%20вопрос%20поддержки">Написать письмо</a>
+            <button class="btn btn-secondary" type="button" id="btnCopyEmail">Скопировать email</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div><strong>Говорящие Уведомления</strong> · <code>ru.ebond.voicenotify</code></div>
+        <div class="footer-links">
+          <a href="privacy.html">Политика конфиденциальности</a>
+          <a href="offer.html">Публичная оферта</a>
+          <a href="#contacts">Поддержка</a>
+        </div>
+      </div>
+      <div class="legal-line">
+        Разработчик: ИП Бондаренко Эдуард Борисович · ИНН 615000675407 · ОГРНИП 326619600301142 · Email: <a href="mailto:edbond1969@gmail.com">edbond1969@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+        btn.classList.add('active');
+        var panel = document.getElementById('tab-' + target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    var copyBtn = document.getElementById('btnCopyEmail');
+    var copyFeedback = document.getElementById('copyFeedback');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var email = 'edbond1969@gmail.com';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).then(function () {
+            copyFeedback.textContent = 'Скопировано';
+            setTimeout(function () { copyFeedback.textContent = ''; }, 2200);
+          });
+        } else {
+          var temp = document.createElement('input');
+          temp.value = email;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          copyFeedback.textContent = 'Скопировано';
+          setTimeout(function () { copyFeedback.textContent = ''; }, 2200);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
